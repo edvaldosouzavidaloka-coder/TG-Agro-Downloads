@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Grupo Aguiar - Fazenda Iberê</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eee;color:#111;font:14px Arial;padding:14px}.sheet{max-width:1000px;margin:auto;background:white;padding:22px 20px 28px;border:1px solid #ccc}
+h1,h2{text-align:center;margin:0;font-weight:bold}h1{font-size:17px}h2{font-size:15px;margin-bottom:22px}.top{display:grid;grid-template-columns:1fr 1fr;gap:10px 25px;border:1px solid #333;padding:10px;margin-bottom:14px}
+.field{display:flex;gap:6px;align-items:center;min-width:0}.field label{font-weight:bold;white-space:nowrap}.field input{border:0;border-bottom:1px solid #777;padding:3px;min-width:0;flex:1;font:inherit}
+table{border-collapse:collapse;width:100%;table-layout:fixed}th,td{border:1px solid #333;padding:7px 6px;height:32px}th{text-align:center;font-size:12px}td input{width:100%;border:0;outline:0;padding:2px;font:14px Arial;background:transparent;min-width:0}
+th:nth-child(1){width:12%}th:nth-child(2){width:19%}th:nth-child(3){width:9%}th:nth-child(4){width:17%}th:nth-child(5){width:17%}th:nth-child(6){width:26%}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}button{background:#eee;border:1px solid #555;padding:9px 14px;font:14px Arial}button.primary{background:#222;color:white}
+@media(max-width:600px){body{padding:0;background:white}.sheet{padding:14px 8px;border:0}.top{gap:8px;padding:7px}.field{display:block}.field label{display:block;font-size:11px}.field input{width:100%;height:24px}.field.wide{grid-column:1/-1}th{font-size:10px;padding:5px 2px}td{padding:3px 2px;height:34px}td input{font-size:12px}.actions{padding:0 8px}}
+@media print{body{padding:0;background:white}.sheet{border:0;max-width:none}.actions{display:none}}
+</style><body><main class="sheet"><h1>GRUPO AGUIAR</h1><h2>FAZENDA IBERÊ</h2>
+<section class="top"><div class="field wide"><label>OPERADOR:</label><input id="operator"></div><div class="field"><label>INÍCIO:</label><input id="start" type="date" value="2026-11-24"></div><div class="field"><label>FIM:</label><input id="end" type="date" value="2026-12-23"></div><div class="field"><label>PAT.:</label><input id="pat"></div><div class="field"><label>MÊS:</label><input id="month" value="NOV/DEZ"></div></section>
+<table><thead><tr><th>DATA</th><th>LOTE</th><th>VAZÃO</th><th>ÁREA APLICADA</th><th>ABASTECEDOR</th><th>TIPO APLICAÇÃO</th></tr></thead><tbody id="body"></tbody></table>
+<div class="actions"><button class="primary" onclick="addRow()">+ Adicionar linha</button><button onclick="exportCSV()">Exportar para Excel</button><button onclick="print()">Imprimir</button></div></main>
+<script>
+const seed=[['2026-11-20','8-ABC (?)','74','122','',''],['2026-11-30','PV-1','90','100','',''],['2026-12-01','AB-2AB (?)','77','118','',''],['2026-12-02','2AB-4AB (?)','100','60','',''],['2026-12-02','PV-3,5','66','229','',''],['2026-12-03','PV-4,6','62','244','',''],['2026-12-04','Macad... (?)','100','60','',''],['2026-12-08','8-ABC, 9B, 11... (?)','72','376','',''],['2026-12-10','3A VAR SAB (?)','69','87','',''],['2026-12-10','6AB-7AB (?)','77','78','','']];
+const body=document.getElementById('body');function addRow(d=['','','','','','']){let tr=document.createElement('tr');d.forEach((v,i)=>{let td=document.createElement('td'),x=document.createElement('input');x.value=v;x.setAttribute('aria-label',['Data','Lote','Vazão','Área aplicada','Abastecedor','Tipo aplicação'][i]);if(i===0)x.type='date';else if(i===2||i===3){x.type='text';x.inputMode='decimal'}td.append(x);tr.append(td)});body.append(tr)}
+seed.forEach(addRow);for(let i=0;i<24;i++)addRow();
+function exportCSV(){let meta=[['GRUPO AGUIAR','FAZENDA IBERÊ'],['OPERADOR',operator.value],['INÍCIO',start.value],['FIM',end.value],['PAT.',pat.value],['MÊS',month.value],[],['DATA','LOTE','VAZÃO','ÁREA APLICADA','ABASTECEDOR','TIPO APLICAÇÃO']];let rows=[...body.querySelectorAll('tr')].map(t=>[...t.querySelectorAll('input')].map(x=>x.value)).filter(r=>r.some(x=>x.trim()));let csv='\ufeff'+[...meta,...rows].map(r=>r.map(x=>'"'+String(x??'').replace(/"/g,'""')+'"').join(';')).join('\r\n');let a=document.createElement('a'),u=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.href=u;a.download='ficha_aplicacoes_fazenda_ibere.csv';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+</script></body></html>
