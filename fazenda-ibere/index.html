@@ -1,6 +1,11 @@
 <!doctype html>
 <html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Grupo Aguiar - Fazenda Iberê</title>
+<meta name="theme-color" content="#ffffff">
+<meta name="description" content="Ficha digital de aplicações agrícolas - Fazenda Iberê">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icon.svg">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#eee;color:#111;font:14px Arial;padding:14px}.sheet{max-width:1000px;margin:auto;background:white;padding:22px 20px 28px;border:1px solid #ccc}
 h1,h2{text-align:center;margin:0;font-weight:bold}h1{font-size:17px}h2{font-size:15px;margin-bottom:22px}.top{display:grid;grid-template-columns:1fr 1fr;gap:10px 25px;border:1px solid #333;padding:10px;margin-bottom:14px}
@@ -13,10 +18,20 @@ th:nth-child(1){width:12%}th:nth-child(2){width:19%}th:nth-child(3){width:9%}th:
 </style><body><main class="sheet"><h1>GRUPO AGUIAR</h1><h2>FAZENDA IBERÊ</h2>
 <section class="top"><div class="field wide"><label>OPERADOR:</label><input id="operator"></div><div class="field"><label>INÍCIO:</label><input id="start" type="date" value="2026-11-24"></div><div class="field"><label>FIM:</label><input id="end" type="date" value="2026-12-23"></div><div class="field"><label>PAT.:</label><input id="pat"></div><div class="field"><label>MÊS:</label><input id="month" value="NOV/DEZ"></div></section>
 <table><thead><tr><th>DATA</th><th>LOTE</th><th>VAZÃO</th><th>ÁREA APLICADA</th><th>ABASTECEDOR</th><th>TIPO APLICAÇÃO</th></tr></thead><tbody id="body"></tbody></table>
-<div class="actions"><button class="primary" onclick="addRow()">+ Adicionar linha</button><button onclick="exportCSV()">Exportar para Excel</button><button onclick="print()">Imprimir</button></div></main>
+<div class="actions"><button id="installBtn" class="primary" hidden>Instalar aplicativo</button><button class="primary" onclick="addRow()">+ Adicionar linha</button><button onclick="exportCSV()">Exportar para Excel</button><button onclick="print()">Imprimir</button></div></main>
 <script>
 const seed=[['2026-11-20','8-ABC (?)','74','122','',''],['2026-11-30','PV-1','90','100','',''],['2026-12-01','AB-2AB (?)','77','118','',''],['2026-12-02','2AB-4AB (?)','100','60','',''],['2026-12-02','PV-3,5','66','229','',''],['2026-12-03','PV-4,6','62','244','',''],['2026-12-04','Macad... (?)','100','60','',''],['2026-12-08','8-ABC, 9B, 11... (?)','72','376','',''],['2026-12-10','3A VAR SAB (?)','69','87','',''],['2026-12-10','6AB-7AB (?)','77','78','','']];
 const body=document.getElementById('body');function addRow(d=['','','','','','']){let tr=document.createElement('tr');d.forEach((v,i)=>{let td=document.createElement('td'),x=document.createElement('input');x.value=v;x.setAttribute('aria-label',['Data','Lote','Vazão','Área aplicada','Abastecedor','Tipo aplicação'][i]);if(i===0)x.type='date';else if(i===2||i===3){x.type='text';x.inputMode='decimal'}td.append(x);tr.append(td)});body.append(tr)}
-seed.forEach(addRow);for(let i=0;i<24;i++)addRow();
+const storageKey='fazenda-ibere-ficha-v1';
+function saveForm(){try{const data={fields:{operator:document.getElementById('operator').value,start:document.getElementById('start').value,end:document.getElementById('end').value,pat:document.getElementById('pat').value,month:document.getElementById('month').value},rows:[...body.querySelectorAll('tr')].map(t=>[...t.querySelectorAll('input')].map(x=>x.value))};localStorage.setItem(storageKey,JSON.stringify(data))}catch(e){}}
+function loadForm(){try{const raw=localStorage.getItem(storageKey);if(!raw)return false;const data=JSON.parse(raw);if(data.fields)Object.entries(data.fields).forEach(([k,v])=>{const el=document.getElementById(k);if(el)el.value=v});if(Array.isArray(data.rows)){body.innerHTML='';data.rows.forEach(r=>addRow(r));return true}}catch(e){}return false}
+if(!loadForm()){seed.forEach(addRow);for(let i=0;i<24;i++)addRow()}
+document.addEventListener('input',saveForm);
+document.addEventListener('change',saveForm);
 function exportCSV(){let meta=[['GRUPO AGUIAR','FAZENDA IBERÊ'],['OPERADOR',operator.value],['INÍCIO',start.value],['FIM',end.value],['PAT.',pat.value],['MÊS',month.value],[],['DATA','LOTE','VAZÃO','ÁREA APLICADA','ABASTECEDOR','TIPO APLICAÇÃO']];let rows=[...body.querySelectorAll('tr')].map(t=>[...t.querySelectorAll('input')].map(x=>x.value)).filter(r=>r.some(x=>x.trim()));let csv='\ufeff'+[...meta,...rows].map(r=>r.map(x=>'"'+String(x??'').replace(/"/g,'""')+'"').join(';')).join('\r\n');let a=document.createElement('a'),u=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.href=u;a.download='ficha_aplicacoes_fazenda_ibere.csv';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+let installPrompt=null;const installBtn=document.getElementById('installBtn');
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;installBtn.hidden=false});
+installBtn.addEventListener('click',async()=>{if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;installBtn.hidden=true});
+window.addEventListener('appinstalled',()=>{installBtn.hidden=true});
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(()=>{}))}
 </script></body></html>
